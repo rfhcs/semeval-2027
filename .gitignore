@@ -1,6 +1,17 @@
-# Virtual Environments
-venv/
+# Virtual environment
 .venv/
-env/
-.env/
-ENV/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Restricted datasets
+*.tsv
+*.csv
+
+# Local outputs
+pilot_outputs/
