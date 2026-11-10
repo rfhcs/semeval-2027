@@ -19,6 +19,12 @@ The task covers 4 languages across different cultural and geographical contexts:
 - Dutch: A mid‑resource Germanic language underrepresented in queer-focused NLP, providing Northern/Western European perspectives.
 - Persian: A low‑resource Indo‑Iranian language that introduces culturally distinct patterns of discourse rarely covered in queer research. Note that the Persian data will be released for testing only.
 
+## Dataset
+
+Link to the dataset: https://drive.google.com/drive/folders/1LNWHfLLoB5dAQQy4yUg0tYcLOqNQIMYL?usp=drive_link
+Note: due to the nature of this task, the dataset will have restricted access for just the team members working on this task. 
+Check the "Terms of Use for this task's dataset" section for more details.
+
 ## How to participate
 
 If you would like to take part in the Identification of Stereotypes and Hate Speech Targeting the LGBTQIA+ Community (StereoQueerEval) at SemEval 2027 shared task and obtain the data:
