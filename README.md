@@ -25,6 +25,106 @@ Link to the dataset: https://drive.google.com/drive/folders/1LNWHfLLoB5dAQQy4yUg
 Note: due to the nature of this task, the dataset will have restricted access for just the team members working on this task. 
 Check the "Terms of Use for this task's dataset" section for more details.
 
+## Data setup
+
+To avoid discrepancies on different machines, **the notebooks no longer contain personal data paths**. Each notebook finds the data like this:
+
+1. If the environment variable `SQE_DATA_DIR` is set, it uses that folder.
+2. Otherwise it uses `data/StereoQueerEval_training/` at the root of the repo. This works no matter which subfolder the notebook is in.
+
+Pick **one** of these:
+
+- **Option A (easiest):** unzip the dataset into the repo so you have `data/StereoQueerEval_training/StereoQueerEval_EN_training.tsv`, etc. The `data/` folder is gitignored, so it will never be committed.
+- **Option B (keep the data elsewhere):** point `SQE_DATA_DIR` at your `StereoQueerEval_training` folder once, then restart VS Code/Jupyter so it picks the variable up.
+  - Windows (PowerShell): `setx SQE_DATA_DIR "D:\path\to\StereoQueerEval_training"`
+  - macOS/Linux: add `export SQE_DATA_DIR="/path/to/StereoQueerEval_training"` to your `~/.zshrc` or `~/.bashrc`
+
+Shared outputs are also found from the repo root: the frozen split lives in `splits/` (committed), and trained models go to `models/` (gitignored).
+
+**Note on older commits:** commits before this section was added hard-code a local path (`D:\CU Boulder\...`) in the notebooks. That's why some diffs and commit messages mention path changes. Those paths have been replaced by the lookup above, so please don't commit edits to the `PATHING` cells.
+
+## Training models (Subtask A and B)
+
+- `sqe_common.py` holds all the shared data code: loading, cleaning, emoji handling, building the model input, the frozen split, labels and the official metric. Change things there, not in individual notebooks.
+- `XLMR_Train.ipynb` trains XLM-R for either subtask. Set `TASK = "A"` or `"B"` (and optionally `CONTEXT` / `EMOJI_DESCRIPTIONS`) in the settings cell and run all cells. Set `QUICK_TEST = True` first to check everything runs in a few minutes.
+- Each run saves its model and a `results.json` (per-language and Persian zero-shot scores) to `models/<run name>/`.
+
+## Running on Google Colab (free GPU)
+
+Fine-tuning XLM-R can run a laptop out of memory, so it's easier to train on Colab's free GPU. `XLMR_Train.ipynb` already has a Colab setup cell near the top and a save cell at the end. Both are skipped automatically when you run the notebook locally.
+
+**Before you start:** you need to have signed the Data Usage Agreement and have access to the team's dataset folder in Google Drive (see [Dataset](#dataset)).
+
+### 1. Put the project files in your Google Drive
+
+Create a folder in your Drive, e.g. `MyDrive/semeval-2027`, and upload these from the repo into it, keeping the same layout:
+
+```
+semeval-2027/
+├── sqe_common.py
+├── XLMR_Train.ipynb
+└── splits/
+    └── en_it_nl_seed42_manifest.json
+```
+
+The split manifest is required: it guarantees Colab trains and evaluates on exactly the same train/validation split as everyone else.
+
+### 2. Make the dataset visible to Colab
+
+Open the team's dataset folder in Drive, then use **Organize → Add shortcut → My Drive**. Colab can only see folders that are in (or shortcut into) your own Drive. Note the path to the `StereoQueerEval_training` folder, e.g. `MyDrive/StereoQueerEval_SemEval-2027/StereoQueerEval_training`.
+
+### 3. Open the notebook and pick a GPU
+
+1. In Drive, right-click `XLMR_Train.ipynb` → **Open with → Google Colaboratory**.
+2. **Runtime → Change runtime type → T4 GPU → Save.**
+
+### 4. Point the setup cell at your folders
+
+In the **GOOGLE COLAB SETUP** cell, edit the two paths to match your Drive:
+
+```python
+PROJECT_DIR = "/content/drive/MyDrive/semeval-2027"   # folder from step 1
+DATA_DIR = "/content/drive/MyDrive/StereoQueerEval_SemEval-2027/StereoQueerEval_training"  # folder from step 2
+```
+
+Keep the `%pip install ...` cell below it **commented out**. It pins older numpy/pandas versions that would replace Colab's own and force a runtime restart. The setup cell installs everything Colab is missing.
+
+### 5. Run it
+
+1. In the **SETTINGS** cell, set `TASK = "A"` or `"B"` and `QUICK_TEST = True`.
+2. **Runtime → Run all.** Allow Drive access when asked. The setup cell should print `Colab ready | GPU: GPU 0: Tesla T4 (...)`, and the quick test should finish in a few minutes.
+3. Set `QUICK_TEST = False` and **Run all** again for the real training run.
+
+### 6. Where the results go
+
+Training checkpoints (about 3 GB each) are written to Colab's local disk and deleted when the session ends, so they don't fill up your Drive. The last cell copies only the final model (about 1 GB) and `results.json` to Drive:
+
+```
+MyDrive/semeval-2027/models/xlmr_task<A|B>_<context>_seed42/
+├── best/           # model + tokenizer, load with from_pretrained(...)
+└── results.json    # settings, split fingerprint, per-language + Persian scores
+```
+
+To share the model with the team, upload `best/` to the team's private Hugging Face repo as in `HF_storingModel.ipynb`.
+
+### Troubleshooting
+
+| Message | Fix |
+|---|---|
+| `sqe_common.py not found` / `splits/... not found` | `PROJECT_DIR` is wrong, or a file from step 1 is missing. |
+| `Dataset folder not found` | `DATA_DIR` is wrong, or the shortcut from step 2 is missing. Browse `/content/drive/MyDrive` in Colab's file panel to find the right path. |
+| `GPU: NONE` | Change the runtime type to T4 GPU (step 3), then run all again. |
+| `Manifest doesn't match the loaded data` | The data folder doesn't match the team's dataset version. Check you're pointing at the shared `StereoQueerEval_training` folder. |
+| Session disconnected mid-training | Free Colab sessions time out when idle. Keep the tab open and run again. Nothing is saved to Drive until the last cell. |
+
+### Data-use rules on Colab
+
+The task rules allow cloud GPUs as long as only people who signed the agreement can access them (rule 2.2 below):
+
+- Only run this from your own Google account, and don't share the Colab notebook with anyone who hasn't signed the agreement.
+- Don't save notebook outputs that show dataset text (example inputs, data tables) to a shared or public location. Clear outputs (**Edit → Clear all outputs**) before sharing a notebook.
+- The data is read from the restricted team folder and never copied into your project folder. Checkpoints on Colab's disk are deleted when the session ends.
+
 ## How to participate
 
 If you would like to take part in the Identification of Stereotypes and Hate Speech Targeting the LGBTQIA+ Community (StereoQueerEval) at SemEval 2027 shared task and obtain the data:
@@ -79,3 +179,10 @@ Yes. They were released so participants could see what the data looks like, and 
 
 2.8 May team members share the data with each other?
 Yes, between people who have each signed the agreement, and with no one else. A colleague who has not signed must sign before getting access.
+
+
+# TODO
+
+-[ ] Literature review for subtask B
+- [ ] Start multiclass classification subtask B
+- [ ] 
