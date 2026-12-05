@@ -229,10 +229,3 @@ Yes. They were released so participants could see what the data looks like, and 
 
 2.8 May team members share the data with each other?
 Yes, between people who have each signed the agreement, and with no one else. A colleague who has not signed must sign before getting access.
-
-
-# TODO
-
--[ ] Literature review for subtask B
-- [ ] Start multiclass classification subtask B
-- [ ] 
