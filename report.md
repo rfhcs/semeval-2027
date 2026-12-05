@@ -80,15 +80,16 @@ development of hate speech detection systems capable of recognizing both
 overt and subtle forms of harmful discourse targeting LGBTQIA+
 communities.
 
-// site vader
-// cite contexts testing
+Research on social biases in NLP has predominately focused on English, despite the multilinguagl nature of online discourse. Mitchell et al. (2025) /cite{https://aclanthology.org/2025.naacl-long.600/} address this with their creation of SHADES, a multilingual dataset designed to assess culturally specific stereotypes across 16 languages. Their findings demonstrate variations in stereotypical biases across languages and language models, highlighting the importance of evaluating systems beyond just in English. Chan et al. (2024) /cite{https://aclanthology.org/2024.alta-1.11/} explore multilingual LGBTQIA+ hate speech detection, demonstrating disparities in classification performance across languages. Together these studies highlight the importance of extending stereotype and hate speech detection beyond English to address harmful discourse across diverse linguistic and cultural contexts.
 
-// related works for the novelty //citation for how using different
-contents (ie just comments vs comments description and title) can change
+The interpretation of harmful discourse on social media can depend on the contextual informaiton beyond the comment itself. Pavlopoulos et al. (2020) /cite{https://aclanthology.org/2020.acl-main.396.pdf} investigates whether the influence of contextual informaiton on toxicity detection matters, testing the inclusion of additonal comments and discussion titles. However, they did not fine any improvements in classification performance with the additional context inclusion. In contrast, Yu et al. (2020) /cite{https://aclanthology.org/2022.naacl-main.433/} found that incorporating additional context improved performance in their three-way classification. Motivated by these findings, we evaluate different combinations of YouTube video titles, descriptions, and comments across multiple pretrained language models to assess the contribution of contextual information to the classification performance.
 
-// subtask b - vader citations
+// site vader for subtask A
 
-AMARA HAS PAPERS READY FOR THIS SECTION :D Here or in other sections,
+// subtask b
+XLM-t
+Latent Hatred
+
 cite related work that will help the reader to understand your
 contribution and what aspects of it are novel.
 
@@ -100,7 +101,9 @@ to XLM-R for training.
 The same base text cleaning stages were applied for both subtasks. This
 included
 
-We used the training data for English, Dutch and Italian. In your own
+We used the training data for English, Dutch and Italian.
+
+In your own
 words, summarize important details about the task setup: kind of input
 and output (give an example if possible); what datasets were used,
 including language, genre, and size. If there were multiple tracks, say
