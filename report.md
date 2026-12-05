@@ -84,14 +84,9 @@ Research on social biases in NLP has predominately focused on English, despite t
 
 The interpretation of harmful discourse on social media can depend on the contextual informaiton beyond the comment itself. Pavlopoulos et al. (2020) /cite{https://aclanthology.org/2020.acl-main.396.pdf} investigates whether the influence of contextual informaiton on toxicity detection matters, testing the inclusion of additonal comments and discussion titles. However, they did not fine any improvements in classification performance with the additional context inclusion. In contrast, Yu et al. (2020) /cite{https://aclanthology.org/2022.naacl-main.433/} found that incorporating additional context improved performance in their three-way classification. Motivated by these findings, we evaluate different combinations of YouTube video titles, descriptions, and comments across multiple pretrained language models to assess the contribution of contextual information to the classification performance.
 
-// site vader for subtask A
+Previous research has explored the integration of sentiment with transformer-based representations for hate speech. Kang et al. (2026) /cite{https://www.sciopen.com/article/10.32604/cmc.2026.078997?issn=1546-2218} combined semantic representation from BERT with sentiment features derived from Valence Aware Dictionary for Sentiment Reasoning (VADER)/cite{https://ojs.aaai.org/index.php/ICWSM/article/view/14550} and Linguistic Inquiry and Word Count (LIWC). Drawing inspiration from this appraoch, we investigate whether incorporating sentiment features alongside multilingual contextual representations can improve stereotype detection.
 
-// subtask b
-XLM-t
-Latent Hatred
-
-cite related work that will help the reader to understand your
-contribution and what aspects of it are novel.
+Existing hate speech detection approaches have historically focused on the explicit expression of hate, often looking over more subtle forms. ElSherief et al. (2021) /cite{https://arxiv.org/pdf/2109.05322} addresses this limitation with a new taxonomy and benchmark for implicit hate speech. Barbieri et al. (2022) /cite{https://arxiv.org/pdf/2104.12250} demonstate the benefits of domain-specific pretraining through XLM-T, a multilingual model trained on Twitter discourse, with evaluation showing improvements over general-purpose XLM-R. These findings motivate the exploration of social media-specific language models for distinguishing between explicit, implicit and non-hateful discourse in subtask B.
 
 # Task Setup
 
@@ -114,6 +109,7 @@ which you participated in.
 ## SubTask A: Stereotype Detection
 
 //vader
+//explaining how VADEr is implemented and include a cite to
 
 ## SubTask B: Hate Speech Classification
 
