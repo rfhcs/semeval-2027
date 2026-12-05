@@ -116,7 +116,9 @@ def enrich_emojis(text):
         original = match["emoji"]
         description = emoji.demojize(original, language="en").strip(":").replace("_", " ")
         text = text[:match["match_start"]] + f"{original} ({description})" + text[match["match_end"]:]
-    return text
+    # Strip the colour/presentation variation selector AFTER enriching (so ZWJ sequences like the rainbow flag
+    # are still recognised). XLM-R handles emojis better without it (see NotesForReport.md).
+    return text.replace("\ufe0f", "")
 
 
 def add_clean_columns(df, emoji_descriptions=False):
@@ -235,3 +237,107 @@ def official_macro_f1(y_true, y_pred, task):
     if len(y_true) and not isinstance(np.asarray(y_true).flat[0], str):
         labels = list(range(len(labels)))
     return f1_score(y_true, y_pred, labels=labels, average="macro", zero_division=0)
+
+
+# ---------------------------------------------------------------------------
+# Sentence-pair input: comment first, video context second
+# ---------------------------------------------------------------------------
+def build_pair(df, context="full"):
+    """Return (text_a, text_b) for sentence-pair encoding: the COMMENT is segment A and the video context is
+    segment B ('title', 'description', or 'title | description'). Tokenise with truncation="longest_first" so
+    long descriptions are trimmed and the comment is not. text_b is None for context='comment'.
+    (The single string from build_text puts the comment last, so long descriptions push it past max_length.)"""
+    if context not in CONTEXTS:
+        raise ValueError(f"context must be one of {list(CONTEXTS)}")
+    cols = {"title": "yt_title_clean", "description": "yt_description_clean"}
+    fields = [f for f in CONTEXTS[context] if f != "comment"]
+    if not fields:
+        return df["yt_comment_clean"], None
+    text_b = df[cols[fields[0]]]
+    for f in fields[1:]:
+        text_b = text_b + " | " + df[cols[f]]
+    return df["yt_comment_clean"], text_b
+
+
+# ---------------------------------------------------------------------------
+# Persian: the 100 development rows split into a dev half and a test half
+# ---------------------------------------------------------------------------
+FA_MANIFEST_PATH = SPLIT_DIR / "fa_dev_test_seed42_manifest.json"
+
+
+def make_fa_split(df, test_size=0.5):
+    """Split the Persian rows into (dev_keys, test_keys), grouped by video (title + description) so no video
+    appears in both halves. Of 500 GroupShuffleSplit candidates (seed 42) it keeps the one whose test half is
+    closest to `test_size` and whose stereotype / hate-speech label shares are closest to the full set.
+    Expects `*_clean` columns WITHOUT emoji descriptions."""
+    data = df[df["language"] == "FA"].sort_values("StereoQueerEval_id").reset_index(drop=True)
+    group_ids = pd.factorize(pd.Series(list(zip(data["yt_title_clean"], data["yt_description_clean"]))))[0]
+    all_yes = data["stereotype"].eq("yes").mean()
+    all_hate = data["hate_speech"].value_counts(normalize=True)
+    best_score, best_split = float("inf"), None
+    splitter = GroupShuffleSplit(n_splits=500, test_size=test_size, random_state=RANDOM_SEED)
+    for dev_idx, test_idx in splitter.split(data, groups=group_ids):
+        dev, test = data.iloc[dev_idx], data.iloc[test_idx]
+        if dev["stereotype"].nunique() < 2 or test["stereotype"].nunique() < 2:
+            continue
+        test_hate = test["hate_speech"].value_counts(normalize=True).reindex(all_hate.index).fillna(0)
+        score = (abs(len(test) / len(data) - test_size)
+                 + abs(test["stereotype"].eq("yes").mean() - all_yes)
+                 + 0.5 * float((test_hate - all_hate).abs().sum()))
+        if score < best_score:
+            best_score, best_split = score, (dev_idx, test_idx)
+    if best_split is None:
+        raise ValueError("No valid Persian split found")
+    return set(data.iloc[best_split[0]]["row_key"]), set(data.iloc[best_split[1]]["row_key"])
+
+
+def freeze_fa_split(df, manifest_path=FA_MANIFEST_PATH):
+    """Create the Persian manifest if it does not exist yet (it is committed in splits/; normally already there)."""
+    manifest_path = Path(manifest_path)
+    if manifest_path.exists():
+        return manifest_path
+    dev_keys, test_keys = make_fa_split(df)
+    manifest_path.parent.mkdir(exist_ok=True)
+    manifest_path.write_text(json.dumps({"seed": RANDOM_SEED, "dev_ids": sorted(dev_keys), "test_ids": sorted(test_keys)},
+                                        indent=2), encoding="utf-8")
+    return manifest_path
+
+
+def load_fa_split(df, manifest_path=FA_MANIFEST_PATH):
+    """Split the Persian rows of `df` into (fa_dev, fa_test) using the frozen manifest.
+    Refuses to continue if the manifest doesn't exactly cover the Persian rows."""
+    manifest_path = Path(manifest_path)
+    if not manifest_path.exists():
+        raise FileNotFoundError(f"Missing {manifest_path}. Get it from the repo (splits/) or run sqe.freeze_fa_split(df) "
+                                "on the raw Persian data once and commit the result.")
+    saved = json.loads(manifest_path.read_text(encoding="utf-8"))
+    dev_ids, test_ids = set(saved["dev_ids"]), set(saved["test_ids"])
+    fa = df[df["language"] == "FA"]
+    if dev_ids & test_ids:
+        raise ValueError("Persian manifest has rows in both dev and test")
+    if set(fa["row_key"]) != dev_ids | test_ids:
+        raise ValueError("Persian manifest doesn't match the loaded Persian rows -- same dataset version?")
+    return (fa[fa["row_key"].isin(dev_ids)].reset_index(drop=True),
+            fa[fa["row_key"].isin(test_ids)].reset_index(drop=True))
+
+
+# ---------------------------------------------------------------------------
+# Optional extra features: VADER sentiment (English only)
+# ---------------------------------------------------------------------------
+N_VADER = 5
+
+
+def vader_features(df):
+    """VADER sentiment of the raw comment as an (n, 5) float32 array: neg, neu, pos, compound, is_en.
+    VADER's lexicon is English, so Italian / Dutch / Persian rows get zeros and is_en = 0."""
+    from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer  # only needed when USE_VADER is on
+
+    analyzer = SentimentIntensityAnalyzer()
+    rows = []
+    for comment, lang in zip(df["yt_comment"], df["language"]):
+        if lang == "EN":
+            sc = analyzer.polarity_scores(preprocess_text(comment))
+            rows.append([sc["neg"], sc["neu"], sc["pos"], sc["compound"], 1.0])
+        else:
+            rows.append([0.0] * N_VADER)
+    return np.asarray(rows, dtype=np.float32)

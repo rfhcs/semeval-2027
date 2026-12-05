@@ -21,3 +21,4 @@ pilot_outputs/
 
 # Data folder
 data/
+.DS_Store
