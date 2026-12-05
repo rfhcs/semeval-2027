@@ -11,8 +11,11 @@ split, label encoding, and the official metric. Notebooks import it with:
 Change behaviour here once instead of in every notebook.
 """
 
+import contextlib
 import hashlib
 import html
+import importlib.util
+import io
 import json
 import os
 import re
@@ -31,6 +34,8 @@ DATA_DIR = Path(os.environ.get("SQE_DATA_DIR", REPO_ROOT / "data" / "StereoQueer
 SPLIT_DIR = REPO_ROOT / "splits"
 MODELS_DIR = Path(os.environ.get("SQE_MODELS_DIR", REPO_ROOT / "models"))  # Colab: local disk, see notebook
 MANIFEST_PATH = SPLIT_DIR / "en_it_nl_seed42_manifest.json"
+# The organisers' scoring scripts (task_a_evaluation.py, ...) ship with the dataset
+EVAL_DIR = Path(os.environ.get("SQE_EVAL_DIR", REPO_ROOT / "data" / "Evaluation Scripts"))
 
 DATA_FILES = {
     "EN": "StereoQueerEval_EN_training.tsv",
@@ -235,3 +240,26 @@ def official_macro_f1(y_true, y_pred, task):
     if len(y_true) and not isinstance(np.asarray(y_true).flat[0], str):
         labels = list(range(len(labels)))
     return f1_score(y_true, y_pred, labels=labels, average="macro", zero_division=0)
+
+
+OFFICIAL_SCORERS = {
+    "A": ("task_a_evaluation.py", "evaluate_task_a_macro_f1"),
+    "B": ("task_b_evaluation.py", "evaluate_task_b_macro_f1"),
+}
+
+
+def load_official_scorer(task, eval_dir=None):
+    """Import the organisers' scoring function for a task, unchanged, from EVAL_DIR.
+    The returned function takes lists of label strings: scorer(y_true, y_pred) -> macro-F1."""
+    file_name, func_name = OFFICIAL_SCORERS[task]
+    path = Path(eval_dir or EVAL_DIR) / file_name
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Missing {path}. Put the organisers' 'Evaluation Scripts' folder in <repo>/data/ "
+            "or set SQE_EVAL_DIR."
+        )
+    spec = importlib.util.spec_from_file_location(f"official_{path.stem}", path)
+    module = importlib.util.module_from_spec(spec)
+    with contextlib.redirect_stdout(io.StringIO()):  # the official files print a worked example on import
+        spec.loader.exec_module(module)
+    return getattr(module, func_name)

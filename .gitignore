@@ -21,3 +21,6 @@ pilot_outputs/
 
 # Data folder
 data/
+
+# Vscode stuff
+.vscode/

@@ -11,3 +11,13 @@
 - Currently grouping comments that share video title and description within each language -> helps prevent comment appearing in the test split and model only getting it right because it has encountered the fields already
 - BIG QUESTION -- doesn't prevent if the same grouping of comments/title/dscription appear in another language (ie the same comment/title/description is in both english and in dutch)
   - checked this and there doesn't seem to be any overlap at least in the training dataset. Unsure if a large enough concern to prep for
+
+
+## Fine Tuning Subtask B
+
+- Re-running baseline to get perclass F1
+  - trying 8-10 epochs with early stopping on macro-F1
+
+Paper: Mosbach et al "On the Stability of Fine-Tuning BERT: Misconceptions, Explanation, and Strong Baselines"
+
+Fine-tuning is usually unstable on small datasets. 
