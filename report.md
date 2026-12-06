@@ -104,9 +104,9 @@ Our baseline system uses XLM-R, a multilingual pretrained language model, which 
 
 Choosing to concatonate also introduced the risk of truncating the comment when the input exceeded the maximum sequence length. To fix this, we explored sentence-pair encoding, where we reordered the input so that the comment was provided first.
 
-We also explored emoji enrichment, where we expanded emoji's to include their textual description. For example, 😂 might be represented as "😂 (face with tears of joy)". We tested this methodology separately from our model training and tested different ways to represent an emoji to determine whether converting emojis into textual descriptions could provide additional information for stereotype detection.
+We also explored emoji enrichment, where we expanded emoji's to include their textual description. Various applications, such as Microsoft Teams and Discord have this integrated into their systems for accessibility, for example, 😂 might be represented as "😂 (face with tears of joy)". We tested this methodology separately from our model training and tested different ways to represent an emoji to determine whether converting emojis into textual descriptions could provide additional information for stereotype detection.
 
-<TODO: Figure 2: pull emoji table from code>
+![Figure 2: Emoji representation configurations evaluated. Italian is used to illustrate examples.](Figures/Figure2_emojiRepresentationExample.png)
 
 We considered ten representation configurations, as seen in Figure 2. To compare these representations, we used logistic regression classifiers with word-level and chracter-level TF-IDF features. We also examined how multilingual pretrained tokenizers processed emojis, specifically focusing on whether they would be recognized or mapped as unknown tokens. Our XLM-R archetecture was also tested with the emoji enrichment step, as although XLM-R can tokenize many emojis directly, we wanted to see if the classification process could still benefit from additional context. We found no significant improvements during our testing and ultimately decided against adding additional text for both subtasks.
 
@@ -114,12 +114,13 @@ We considered ten representation configurations, as seen in Figure 2. To compare
 
 Our initial approach started with fine-tuning of XLM-R for our binary classification. We explored three main architectural configurations to see how information from comment, title, and description could be used in the classification process. We first used a single XLM-R encoder to process the entire context, joining all three fields. This created our baseline to test against. We take the final hidden state of the first token from each input and concatenate them all before passing to the classified. Thus, e4ach input is encoded separately using the same model parameters and weights.
 
-As previous works had found differing results on whether contextual information improves classification /cite{https://aclanthology.org/2022.naacl-main.433/} and /cite{https://aclanthology.org/2020.acl-main.396.pdf}, we wanted to experiment with processing the video context, the title and description, separaetly from the comment itself. To test this, we trained two independent XLM-R models, one recieving only the comment as input and the other receiving the title and description. The additonal context could include information that is unrelated to the actual stereotype being expressed in the comment, which then required us to test how to weight each model's predictions when combining them back together. To do this, we tested both probability averaging and logistic regression stacking. Probability averaging sets our baseline, giving equal weight to both models. Stacking introduces a separate classifier trained on the predictions to be able to determine how much each prediction should influence the final overall classification. Figure 3 below shows our baseline testing of these two methods.
+As previous works had found differing results on whether contextual information improves classification /cite{https://aclanthology.org/2022.naacl-main.433/} and /cite{https://aclanthology.org/2020.acl-main.396.pdf}, we wanted to experiment with processing the video context, the title and description, separaetly from the comment itself. To test this, we trained two independent XLM-R models, one recieving only the comment as input and the other receiving the title and description. The additonal context could include information that is unrelated to the actual stereotype being expressed in the comment, which then required us to test how to weight each model's predictions when combining them back together. To do this, we tested both probability averaging and logistic regression stacking. Probability averaging sets our baseline, giving equal weight to both models. Stacking introduces a separate classifier trained on the predictions to be able to determine how much each prediction should influence the final overall classification. Figure 3 shows our baseline testing of these two methods.
 
-<TODO: Figure 3: Baseline comparisons of two model prob avg vs stacking>
+![Figure 3: Macro-F1 comparison of individual XLM-R models and prediction-level combination methods](Figures/Figure3_combiningComparison.png)
 
 //vader
 //explaining how VADEr is implemented
+// why VADER over XLM-T - pull figure to compare -- also details on 2-way vs 3-way
 
 ## SubTask B: Hate Speech Classification
 
