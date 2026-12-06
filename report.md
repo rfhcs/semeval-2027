@@ -98,15 +98,17 @@ Due to the restrictions set by the task organizers, the data is not to be made p
 
 # Systems Overview
 
-Our baseline system uses XLM-R, a multilingual pretrained language model, which we fine-tune separately for each subtask. Initially for this baseline, we concatenated all the data components into a single input, which produced the following scores:
+Our baseline system uses XLM-R, a multilingual pretrained language model, which we fine-tune separately for each subtask. Initially for this baseline, we concatenated all the data components into a single input, which produced the scores seen in Figure 1.
 
 <TODO: Figure 1: XLM-R baseline macro-f1 scores and accuracy. These were calculated by concatonating title, description and comment into one single input for model training.>
 
 Choosing to concatonate also introduced the risk of truncating the comment when the input exceeded the maximum sequence length. To fix this, we explored sentence-pair encoding, where we reordered the input so that the comment was provided first.
 
-We also explored emoji enrichment, where we expanded emoji's to include their textual description. For example, 😂 might be represented as "😂 (face with tears of joy)". We tested this methodology separately from our model training and tested different ways to represent an emoji.
+We also explored emoji enrichment, where we expanded emoji's to include their textual description. For example, 😂 might be represented as "😂 (face with tears of joy)". We tested this methodology separately from our model training and tested different ways to represent an emoji to determine whether converting emojis into textual descriptions could provide additional information for stereotype detection.
 
-<TODO: Figure 2: a quick exmaple table of ways to rep an emoji (maybe even saay how Teams does it vs Discord vs idk)>
+<TODO: Figure 2: pull emoji table from code>
+
+We considered ten representation configurations, as seen in Figure 2. To compare these representations, we used logistic regression classifiers with word-level and chracter-level TF-IDF features. We also examined how multilingual pretrained tokenizers processed emojis, specifically focusing on whether they would be recognized or mapped as unknown tokens. Our XLM-R archetecture was also tested with the emoji enrichment step, as although XLM-R can tokenize many emojis directly, we wanted to see if the classification process could still benefit from additional context. We found no significant improvements during our testing and ultimately decided against adding additional text for both subtasks.
 
 ## SubTask A: Stereotype Detection
 
