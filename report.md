@@ -80,31 +80,33 @@ development of hate speech detection systems capable of recognizing both
 overt and subtle forms of harmful discourse targeting LGBTQIA+
 communities.
 
-Research on social biases in NLP has predominately focused on English, despite the multilinguagl nature of online discourse. Mitchell et al. (2025) /cite{https://aclanthology.org/2025.naacl-long.600/} address this with their creation of SHADES, a multilingual dataset designed to assess culturally specific stereotypes across 16 languages. Their findings demonstrate variations in stereotypical biases across languages and language models, highlighting the importance of evaluating systems beyond just in English. Chan et al. (2024) /cite{https://aclanthology.org/2024.alta-1.11/} explore multilingual LGBTQIA+ hate speech detection, demonstrating disparities in classification performance across languages. Together these studies highlight the importance of extending stereotype and hate speech detection beyond English to address harmful discourse across diverse linguistic and cultural contexts.
+Research on social biases in NLP has predominately focused on English, despite the multilinguagl nature of online discourse. Mitchell et al. (2025) /cite{https://aclanthology.org/2025.naacl-long.600/} address this with their creation of SHADES, a multilingual dataset designed to assess culturally specific stereotypes across 16 languages. Their findings demonstrate variations in stereotypical biases across languages and language models, highlighting the importance of evaluating systems beyond just in English. Chan et al. (2024) /cite{https://aclanthology.org/2024.alta-1.11/} explore multilingual LGBTQIA+ hate speech detection, demonstrating disparities in classification performance across languages. These all highlight the importance of extending stereotype and hate speech detection beyond English to address harmful discourse across diverse linguistic and cultural contexts.
 
-The interpretation of harmful discourse on social media can depend on the contextual informaiton beyond the comment itself. Pavlopoulos et al. (2020) /cite{https://aclanthology.org/2020.acl-main.396.pdf} investigates whether the influence of contextual informaiton on toxicity detection matters, testing the inclusion of additonal comments and discussion titles. However, they did not fine any improvements in classification performance with the additional context inclusion. In contrast, Yu et al. (2020) /cite{https://aclanthology.org/2022.naacl-main.433/} found that incorporating additional context improved performance in their three-way classification. Motivated by these findings, we evaluate different combinations of YouTube video titles, descriptions, and comments across multiple pretrained language models to assess the contribution of contextual information to the classification performance.
+The interpretation of harmful discourse on social media can depend on the contextual informaiton beyond the comment itself. Pavlopoulos et al. (2020) /cite{https://aclanthology.org/2020.acl-main.396.pdf} investigates whether the influence of contextual informaiton on toxicity detection matters, testing the inclusion of additonal comments and discussion titles. However, they did not fine any improvements in classification performance with the additional context inclusion. In contrast, Yu et al. (2020) /cite{https://aclanthology.org/2022.naacl-main.433/} found that incorporating additional context improved performance in their three-way classification. Given these differing results, we test different combinations of YouTube video titles, descriptions, and comments across multiple pretrained language models to assess the contribution of contextual information to the classification performance.
 
-Previous research has explored the integration of sentiment with transformer-based representations for hate speech. Kang et al. (2026) /cite{https://www.sciopen.com/article/10.32604/cmc.2026.078997?issn=1546-2218} combined semantic representation from BERT with sentiment features derived from Valence Aware Dictionary for Sentiment Reasoning (VADER)/cite{https://ojs.aaai.org/index.php/ICWSM/article/view/14550} and Linguistic Inquiry and Word Count (LIWC). Drawing inspiration from this appraoch, we investigate whether incorporating sentiment features alongside multilingual contextual representations can improve stereotype detection.
+Previous research has explored the integration of sentiment with transformer-based representations for hate speech. Kang et al. (2026) /cite{https://www.sciopen.com/article/10.32604/cmc.2026.078997?issn=1546-2218} combined semantic representation from BERT with sentiment features derived from Valence Aware Dictionary for Sentiment Reasoning (VADER)/cite{https://ojs.aaai.org/index.php/ICWSM/article/view/14550} and Linguistic Inquiry and Word Count (LIWC). Drawing inspiration from this appraoch, we adopt a similar approach for Subtask A by using VADER alongside XLM-R to examine whether sentiment information can help improve stereotype detection.
 
-Existing hate speech detection approaches have historically focused on the explicit expression of hate, often looking over more subtle forms. ElSherief et al. (2021) /cite{https://arxiv.org/pdf/2109.05322} addresses this limitation with a new taxonomy and benchmark for implicit hate speech. Barbieri et al. (2022) /cite{https://arxiv.org/pdf/2104.12250} demonstate the benefits of domain-specific pretraining through XLM-T, a multilingual model trained on Twitter discourse, with evaluation showing improvements over general-purpose XLM-R. These findings motivate the exploration of social media-specific language models for distinguishing between explicit, implicit and non-hateful discourse in subtask B.
+Existing hate speech detection approaches have historically focused on the explicit expression of hate, often looking over more subtle forms, which can be seen in early versions of sentiment analysis libraries, such as previously mentioned VADER. ElSherief et al. (2021) /cite{https://arxiv.org/pdf/2109.05322} addresses this limitation with a new taxonomy and benchmark for implicit hate speech. Barbieri et al. (2022) /cite{https://arxiv.org/pdf/2104.12250} demonstate the benefits of domain-specific pretraining through XLM-T, a multilingual model trained on Twitter discourse, with evaluation showing improvements over general-purpose XLM-R. For Subtask B, we explore whether this Twitter-specific pretraining is beneficial to both our YouTube based discourse and for distinguishing between explicit, implicit and non-hateful YouTube comments.
 
 # Task Setup
 
-Our baseline system takes the training datasets provided and feeds them
-to XLM-R for training.
+We participated in Subtasks A and B, addressing stereotype detection and hate speech classification. The datasets include annotated YouTube comments with their corresponding video title and description, and their respective classification labels. Subtask A uses binary labels indicating the presence or absence of stereotyping content, while Subtask B distinguishes between explicit hate speech, implicit hate speech, and non-hateful content.
 
-The same base text cleaning stages were applied for both subtasks. This
-included
+We use the training datasets provided by the task organizers for English, Italian, and Dutch. Persian was provided with only a development dataset consisting of 100 records, to incorporate it into our training process, we split the data into a 50/50 test and train split, which the organizers also encouraged.
 
-We used the training data for English, Dutch and Italian.
-
-In your own
-words, summarize important details about the task setup: kind of input
-and output (give an example if possible); what datasets were used,
-including language, genre, and size. If there were multiple tracks, say
-which you participated in.
+Due to the restrictions set by the task organizers, the data is not to be made public and will not be included in this report.
 
 # Systems Overview
+
+Our baseline system uses XLM-R, a multilingual pretrained language model, which we fine-tune separately for each subtask. Initially for this baseline, we concatenated all the data components into a single input, which produced the following scores:
+
+<TODO: Figure 1: XLM-R baseline macro-f1 scores and accuracy. These were calculated by concatonating title, description and comment into one single input for model training.>
+
+Choosing to concatonate also introduced the risk of truncating the comment when the input exceeded the maximum sequence length. To fix this, we explored sentence-pair encoding, where we reordered the input so that the comment was provided first.
+
+We also explored emoji enrichment, where we expanded emoji's to include their textual description. For example, 😂 might be represented as "😂 (face with tears of joy)". We tested this methodology separately from our model training and tested different ways to represent an emoji.
+
+<TODO: Figure 2: a quick exmaple table of ways to rep an emoji (maybe even saay how Teams does it vs Discord vs idk)>
 
 ## SubTask A: Stereotype Detection
 
