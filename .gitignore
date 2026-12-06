@@ -24,3 +24,8 @@ data/
 
 # Vscode stuff
 .vscode/
+
+# Because macOS is stupid
+.DS_Store
+*/.DS_Store
+**/.DS_Store
