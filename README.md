@@ -1,6 +1,24 @@
-# CSCI-LING 5832 - NLP - git commit [SemEval 2027](https://semeval.github.io/SemEval2027/tasks.html)
+# CSCI-LING 5832 - NLP - [SemEval 2027](https://semeval.github.io/SemEval2027/tasks.html)
 
 For this course, we will be completing subtasks A and B. Note: Due to the nature of the dataset as well as the guidelines of this specific task, the dataset will not be uploaded into this repository. Please reach out to team members for any further questions or inquires.
+
+## Table of Contents
+
+* [Task Description](#task-description)
+* [Dataset](#dataset)
+* [Data setup](#data-setup)
+* [Repository Layout](#repository-layout)
+* [Training](#training-models-subtask-a-and-b)
+   * [With scripts](#with-the-scripts-recommended)
+   * [With notebooks](#with-the-notebooks)
+* [Running on Google Colab](#running-on-google-colab-free-gpu)
+* [Troubleshooting](#troubleshooting)
+   * [Data use rules](#data-use-rules-on-colab)
+* [How to participate](#how-to-participate)
+* [Terms of use](#terms-of-use-for-this-tasks-dataset)
+* [Further rules](#further-rules-on-data-use-tools-and-resources)
+
+
 
 ## [Task 8: StereoQueerEval: Identification of Stereotypes and Hate Speech Targeting the LGBTQIA+ Community](https://stereoqueereval.github.io/#about)
 
@@ -55,7 +73,7 @@ semeval-2027/
 │   ├── evaluate.py            # score a predictions TSV with the organisers' official script
 │   └── xlmr_pipeline.py       # shared training/scoring code used by baseline.py and train.py
 ├── notebooks/
-│   ├── training/              # XLMR_Baseline, XLMR_Train, XLMR_Train_TwoModel, HF_storingModel
+│   ├── training/              # XLMR_Baseline, XLMR_Train, XLMR_Train_TwoModel, HF_storingModel, Colab_RunScripts
 │   └── data_exploration/      # dataPrep, viewData, overlap audit, emoji experiment (+ their CSV outputs)
 ├── splits/                    # frozen train/validation split (committed)
 ├── docs/NotesForReport.md     # notes for the technical report
@@ -115,7 +133,7 @@ semeval-2027/
     └── en_it_nl_seed42_manifest.json
 ```
 
-To use the scripts on Colab instead, also upload `scripts/` and the organisers' `Evaluation Scripts` folder, then run e.g. `!python scripts/train.py --task B --data-dir "/content/drive/MyDrive/.../StereoQueerEval_training" --eval-dir "/content/drive/MyDrive/.../Evaluation Scripts" --models-dir /content/models` in a cell.
+**Prefer the scripts?** Upload `scripts/` as well, open `notebooks/training/Colab_RunScripts.ipynb` in Colab, edit its **SETTINGS** cell (folder paths, `SCRIPT = "train"` or `"baseline"`, `TASK`, `QUICK_TEST`, and any extra flags in `EXTRA_ARGS`), and **Run all**. It also needs the organisers' `Evaluation Scripts` folder (set `EVAL_DIR`). It trains on Colab's local disk, shows the scores and confusion matrix, then copies the finished run to `semeval-2027/models/` on Drive.
 
 The split manifest is required: it guarantees Colab trains and evaluates on exactly the same train/validation split as everyone else.
 
