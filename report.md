@@ -112,8 +112,14 @@ We considered ten representation configurations, as seen in Figure 2. To compare
 
 ## SubTask A: Stereotype Detection
 
+Our initial approach started with fine-tuning of XLM-R for our binary classification. We explored three main architectural configurations to see how information from comment, title, and description could be used in the classification process. We first used a single XLM-R encoder to process the entire context, joining all three fields. This created our baseline to test against. We take the final hidden state of the first token from each input and concatenate them all before passing to the classified. Thus, e4ach input is encoded separately using the same model parameters and weights.
+
+As previous works had found differing results on whether contextual information improves classification /cite{https://aclanthology.org/2022.naacl-main.433/} and /cite{https://aclanthology.org/2020.acl-main.396.pdf}, we wanted to experiment with processing the video context, the title and description, separaetly from the comment itself. To test this, we trained two independent XLM-R models, one recieving only the comment as input and the other receiving the title and description. The additonal context could include information that is unrelated to the actual stereotype being expressed in the comment, which then required us to test how to weight each model's predictions when combining them back together. To do this, we tested both probability averaging and logistic regression stacking. Probability averaging sets our baseline, giving equal weight to both models. Stacking introduces a separate classifier trained on the predictions to be able to determine how much each prediction should influence the final overall classification. Figure 3 below shows our baseline testing of these two methods.
+
+<TODO: Figure 3: Baseline comparisons of two model prob avg vs stacking>
+
 //vader
-//explaining how VADEr is implemented and include a cite to
+//explaining how VADEr is implemented
 
 ## SubTask B: Hate Speech Classification
 
