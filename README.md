@@ -1,6 +1,24 @@
-# CSCI-LING 5832 - NLP - git commit [SemEval 2027](https://semeval.github.io/SemEval2027/tasks.html)
+# CSCI-LING 5832 - NLP - [SemEval 2027](https://semeval.github.io/SemEval2027/tasks.html)
 
 For this course, we will be completing subtasks A and B. Note: Due to the nature of the dataset as well as the guidelines of this specific task, the dataset will not be uploaded into this repository. Please reach out to team members for any further questions or inquires.
+
+## Table of Contents
+
+* [Task Description](#task-description)
+* [Dataset](#dataset)
+* [Data setup](#data-setup)
+* [Repository Layout](#repository-layout)
+* [Training](#training-models-subtask-a-and-b)
+   * [With scripts](#with-the-scripts-recommended)
+   * [With notebooks](#with-the-notebooks)
+* [Running on Google Colab](#running-on-google-colab-free-gpu)
+* [Troubleshooting](#troubleshooting)
+   * [Data use rules](#data-use-rules-on-colab)
+* [How to participate](#how-to-participate)
+* [Terms of use](#terms-of-use-for-this-tasks-dataset)
+* [Further rules](#further-rules-on-data-use-tools-and-resources)
+
+
 
 ## [Task 8: StereoQueerEval: Identification of Stereotypes and Hate Speech Targeting the LGBTQIA+ Community](https://stereoqueereval.github.io/#about)
 
@@ -48,16 +66,11 @@ Shared outputs are also found from the repo root: the frozen split lives in `spl
 ```
 semeval-2027/
 ├── sqe_common.py              # shared data code: loading, cleaning, emoji, model input, frozen split, labels, official scorer
-├── scripts/                   # command-line versions of the training notebooks (run from the repo root)
-│   ├── baseline.py            # XLM-R baseline (original settings: full context, 3 epochs, no early stopping)
-│   ├── train.py               # XLM-R for Subtask A or B (warmup + early stopping), all settings as flags
-│   ├── predict.py             # run a trained model on any task-format TSV (e.g. the test set)
-│   ├── evaluate.py            # score a predictions TSV with the organisers' official script
-│   └── xlmr_pipeline.py       # shared training/scoring code used by baseline.py and train.py
 ├── notebooks/
 │   ├── training/              # XLMR_Baseline, XLMR_Train, XLMR_Train_TwoModel, HF_storingModel
+│   ├── subtask_a/              # All finetuning experiments for Subtask A
+│   ├── subtask_b/              # All finetuning experiments for Subtask B
 │   └── data_exploration/      # dataPrep, viewData, overlap audit, emoji experiment (+ their CSV outputs)
-├── splits/                    # frozen train/validation split (committed)
 ├── docs/NotesForReport.md     # notes for the technical report
 ├── data/                      # dataset + organisers' "Evaluation Scripts" (gitignored)
 └── models/                    # trained runs (gitignored)
@@ -70,34 +83,12 @@ Notebooks find `sqe_common.py`, `splits/`, `data/` and `models/` from the repo r
 - `sqe_common.py` holds all the shared data code: loading, cleaning, emoji handling, building the model input, the frozen split, labels and the official metric. Change things there, not in individual notebooks or scripts.
 - The scripts score with the organisers' own `task_a_evaluation.py` / `task_b_evaluation.py`, loaded unchanged from `data/Evaluation Scripts/` (or `$SQE_EVAL_DIR`).
 
-### With the scripts (recommended)
-
-Run from the repo root with the project's Python environment:
-
-```bash
-python scripts/baseline.py --quick-test          # check everything runs (a few minutes)
-python scripts/baseline.py --task A              # original baseline
-python scripts/train.py --task B                 # current training setup
-python scripts/train.py --task A --context comment --emoji-descriptions --run-tag try1
-python scripts/train.py --help                   # every setting (learning rate, epochs, warmup, paths, ...)
-```
-
-Each run writes to `models/<run name>/`: `best/` (model + tokenizer), `predictions_validation.tsv` and `predictions_persian.tsv` (ID, language, gold, prediction, no text), `confusion_validation.png`, and `results.json` (settings, split fingerprint, per-language and Persian zero-shot scores).
-
-Score or re-score any predictions file, or predict on a new file (e.g. the test set):
-
-```bash
-python scripts/evaluate.py --task B --predictions models/xlmr_taskB_full_stable_seed42/predictions_validation.tsv
-python scripts/predict.py --model models/xlmr_taskB_full_stable_seed42/best --input path/to/test.tsv --output test_predictions.tsv
-python scripts/evaluate.py --task B --predictions test_predictions.tsv --gold path/to/test_gold.tsv
-```
-
 ### With the notebooks
 
 - `notebooks/training/XLMR_Train.ipynb` trains XLM-R for either subtask. Set `TASK = "A"` or `"B"` (and optionally `CONTEXT` / `EMOJI_DESCRIPTIONS`) in the settings cell and run all cells. Set `QUICK_TEST = True` first to check everything runs in a few minutes.
 - Each run saves its model and a `results.json` (per-language and Persian zero-shot scores) to `models/<run name>/`.
 
-## Running on Google Colab (free GPU)
+## Running on Google Colab (so your computer doesn't seize up)
 
 Fine-tuning XLM-R can run a laptop out of memory, so it's easier to train on Colab's free GPU. `XLMR_Train.ipynb` already has a Colab setup cell near the top and a save cell at the end. Both are skipped automatically when you run the notebook locally.
 
@@ -115,7 +106,7 @@ semeval-2027/
     └── en_it_nl_seed42_manifest.json
 ```
 
-To use the scripts on Colab instead, also upload `scripts/` and the organisers' `Evaluation Scripts` folder, then run e.g. `!python scripts/train.py --task B --data-dir "/content/drive/MyDrive/.../StereoQueerEval_training" --eval-dir "/content/drive/MyDrive/.../Evaluation Scripts" --models-dir /content/models` in a cell.
+**Prefer the scripts?** Upload `scripts/` as well, open `notebooks/training/Colab_RunScripts.ipynb` in Colab, edit its **SETTINGS** cell (folder paths, `SCRIPT = "train"` or `"baseline"`, `TASK`, `QUICK_TEST`, and any extra flags in `EXTRA_ARGS`), and **Run all**. It also needs the organisers' `Evaluation Scripts` folder (set `EVAL_DIR`). It trains on Colab's local disk, shows the scores and confusion matrix, then copies the finished run to `semeval-2027/models/` on Drive.
 
 The split manifest is required: it guarantees Colab trains and evaluates on exactly the same train/validation split as everyone else.
 

@@ -34,6 +34,7 @@ DATA_DIR = Path(os.environ.get("SQE_DATA_DIR", REPO_ROOT / "data" / "StereoQueer
 SPLIT_DIR = REPO_ROOT / "splits"
 MODELS_DIR = Path(os.environ.get("SQE_MODELS_DIR", REPO_ROOT / "models"))  # Colab: local disk, see notebook
 MANIFEST_PATH = SPLIT_DIR / "en_it_nl_seed42_manifest.json"
+FA_MANIFEST_PATH = SPLIT_DIR / "fa_half_seed42_manifest.json"  # made by scripts/make_persian_split.py
 # The organisers' scoring scripts (task_a_evaluation.py, ...) ship with the dataset
 EVAL_DIR = Path(os.environ.get("SQE_EVAL_DIR", REPO_ROOT / "data" / "Evaluation Scripts"))
 
@@ -41,7 +42,7 @@ DATA_FILES = {
     "EN": "StereoQueerEval_EN_training.tsv",
     "IT": "StereoQueerEval_IT_training.tsv",
     "NL": "StereoQueerEval_NL_training.tsv",
-    "FA": "StereoQueerEval_FA_development.tsv",  # 100 rows, no training data -> evaluation only
+    "FA": "StereoQueerEval_FA_development.tsv",  # 100 rows: evaluation only, or half in training (load_persian_split)
 }
 TRAIN_LANGS = ["EN", "IT", "NL"]
 
@@ -203,6 +204,19 @@ def load_frozen_split(df, manifest_path=MANIFEST_PATH):
     train_df = df[df["row_key"].isin(train_ids)].reset_index(drop=True)
     val_df = df[df["row_key"].isin(val_ids)].reset_index(drop=True)
     return train_df, val_df
+
+
+def load_persian_split(fa_df, manifest_path=FA_MANIFEST_PATH):
+    """Split the 100 Persian dev rows into (train half, held-out half) with the frozen manifest.
+    Whole videos stay on one side. Refuses to continue if the manifest doesn't cover the rows."""
+    saved = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    train_ids, test_ids = set(saved["train_ids"]), set(saved["test_ids"])
+    if train_ids & test_ids:
+        raise ValueError("Persian manifest has rows in both halves")
+    if set(fa_df["row_key"]) != train_ids | test_ids:
+        raise ValueError("Persian manifest doesn't match the loaded FA rows. Check the dataset version.")
+    return (fa_df[fa_df["row_key"].isin(train_ids)].reset_index(drop=True),
+            fa_df[fa_df["row_key"].isin(test_ids)].reset_index(drop=True))
 
 
 def split_fingerprint(df):
